@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { STATUSES } from "../data";
 
 function ReadingList({ items, books, onRemove, onStatusChange }) {
@@ -21,7 +22,9 @@ function ReadingList({ items, books, onRemove, onStatusChange }) {
                 <div className="list-swatch list-swatch-placeholder" />
               )}
               <div className="list-details">
-                <strong>{book.title}</strong>
+                <Link className="list-title" to={`/book/${encodeURIComponent(item.id)}`}>
+                  <strong>{book.title}</strong>
+                </Link>
                 <small>{book.author}</small>
                 <span className={`status status-${item.status.replace(/\s/g, "-").toLowerCase()}`}>
                   {item.status}

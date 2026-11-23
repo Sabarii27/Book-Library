@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import { fetchGenreBooks, searchBooks } from "./api";
-import BookCard from "./components/BookCard";
-import ReadingList from "./components/ReadingList";
+import Header from "./components/Header";
+import Home from "./pages/Home";
+import BookDetail from "./pages/BookDetail";
+import ReadingListPage from "./pages/ReadingListPage";
+import NotFound from "./pages/NotFound";
 import "./App.css";
 
 function App() {
@@ -12,8 +16,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [readingList, setReadingList] = useState([]);
-
-  const genres = ["Fiction", "Biography", "Science", "History", "Mystery"];
 
   useEffect(() => {
     let ignore = false;
@@ -63,76 +65,50 @@ function App() {
     );
   }
 
-  function handleGenreChange(nextGenre) {
-    setSearch("");
-    setSubmittedSearch("");
-    setGenre(nextGenre);
-  }
-
-  function handleSearchSubmit(event) {
-    event.preventDefault();
-    setSubmittedSearch(search.trim());
-  }
-
   return (
     <div className="app">
-      <header className="header">
-        <h1>📚 Book Library</h1>
-        <span className="badge">My reading list ({readingList.length})</span>
-      </header>
-
-      <form onSubmit={handleSearchSubmit}>
-        <div className="search-row">
-          <input
-            className="search"
-            type="text"
-            placeholder="Search by title or author..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <button className="search-button" type="submit">Search</button>
-        </div>
-      </form>
-
-      <div className="filters">
-        {genres.map((g) => (
-          <button
-            key={g}
-            className={g === genre && !submittedSearch ? "genre-btn active" : "genre-btn"}
-            onClick={() => handleGenreChange(g)}
-          >
-            {g}
-          </button>
-        ))}
-      </div>
-
-      <div className="layout">
-        <section className="books">
-          {loading ? (
-            <p className="status-message">Loading…</p>
-          ) : error ? (
-            <p className="status-message error">Error: {error}</p>
-          ) : books.length === 0 ? (
-            <p className="empty">No books found</p>
-          ) : (
-            books.map((book) => (
-              <BookCard
-                key={book.id}
-                book={book}
-                added={isAdded(book.id)}
-                onAdd={() => handleAdd(book)}
-              />
-            ))
-          )}
-        </section>
-
-        <ReadingList
-          items={readingList}
-          books={books}
-          onRemove={handleRemove}
-          onStatusChange={handleStatusChange}
+      <Header readingListCount={readingList.length} />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home
+              search={search}
+              setSearch={setSearch}
+              submittedSearch={submittedSearch}
+              setSubmittedSearch={setSubmittedSearch}
+              genre={genre}
+              setGenre={setGenre}
+              books={books}
+              loading={loading}
+              error={error}
+              isAdded={isAdded}
+              handleAdd={handleAdd}
+            />
+          }
         />
-      </div>
+        <Route
+          path="/book/:id"
+          element={
+            <BookDetail
+              isAdded={isAdded}
+              handleAdd={handleAdd}
+              readingList={readingList}
+            />
+          }
+        />
+        <Route
+          path="/reading-list"
+          element={
+            <ReadingListPage
+              items={readingList}
+              onRemove={handleRemove}
+              onStatusChange={handleStatusChange}
+            />
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </div>
   );
 }

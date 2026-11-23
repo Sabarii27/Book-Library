@@ -18,7 +18,7 @@ function normalizeBook(book, genre, source) {
     source === "search" ? book.cover_i : book.cover_id;
 
   return {
-    id: book.key || `${book.title}-${coverId || ""}`,
+    id: (book.key || "").replace("/works/", "") || `${book.title}-${coverId || ""}`,
     title: book.title || "Untitled",
     author: author || "Unknown author",
     year: book.first_publish_year || null,
@@ -43,4 +43,38 @@ export async function searchBooks(query) {
   return (data.docs || []).map((book) =>
     normalizeBook(book, "Search result", "search")
   );
+}
+
+export async function fetchBookById(id) {
+  const data = await getJson(`${BASE_URL}/works/${encodeURIComponent(id)}.json`);
+  let description = "No description available";
+  if (typeof data.description === "string") {
+    description = data.description;
+  } else if (data.description?.value) {
+    description = data.description.value;
+  }
+
+  const authorRecords = await Promise.all(
+    (Array.isArray(data.authors) ? data.authors : []).map(async (entry) => {
+      const authorKey = entry.author?.key || entry.key;
+      if (!authorKey) return null;
+
+      try {
+        const author = await getJson(`${BASE_URL}${authorKey}.json`);
+        return author.name || null;
+      } catch {
+        return null;
+      }
+    })
+  );
+  const authors = authorRecords.filter(Boolean);
+
+  return {
+    id,
+    title: data.title || "Untitled",
+    author: authors.length > 0 ? authors.join(", ") : "Unknown author",
+    description,
+    subjects: Array.isArray(data.subjects) ? data.subjects : [],
+    coverId: Array.isArray(data.covers) ? data.covers[0] : null,
+  };
 }
