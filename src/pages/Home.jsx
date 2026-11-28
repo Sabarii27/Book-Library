@@ -1,20 +1,18 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getBooksUrl, normalizeBooks } from "../api";
 import BookCard from "../components/BookCard";
+import { useReadingList } from "../context/ReadingListContext";
+import useFetch from "../hooks/useFetch";
 
-function Home({
-  search,
-  setSearch,
-  submittedSearch,
-  setSubmittedSearch,
-  genre,
-  setGenre,
-  books,
-  loading,
-  error,
-  isAdded,
-  handleAdd,
-}) {
+function Home() {
+  const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
+  const [genre, setGenre] = useState("Fiction");
   const navigate = useNavigate();
+  const { addToReadingList, isInList } = useReadingList();
+  const { data, loading, error } = useFetch(getBooksUrl(genre, submittedSearch));
+  const books = data ? normalizeBooks(data, genre, Boolean(submittedSearch)) : [];
   const genres = ["Fiction", "Biography", "Science", "History", "Mystery"];
 
   function handleGenreChange(nextGenre) {
@@ -69,8 +67,8 @@ function Home({
             <BookCard
               key={book.id}
               book={book}
-              added={isAdded(book.id)}
-              onAdd={() => handleAdd(book)}
+              added={isInList(book.id)}
+              onAdd={() => addToReadingList(book)}
             />
           ))
         )}

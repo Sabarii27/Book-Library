@@ -1,16 +1,18 @@
 import { Link } from "react-router-dom";
 import { STATUSES } from "../data";
+import { useReadingList } from "../context/ReadingListContext";
 
-function ReadingList({ items, books, onRemove, onStatusChange }) {
+function ReadingList() {
+  const { readingList, removeFromReadingList, updateStatus } = useReadingList();
+
   return (
     <aside className="reading-list"> 
       <h2>Reading list</h2>
-      {items.length === 0 ? (
+      {readingList.length === 0 ? (
         <p className="empty">Your reading list is empty</p>
       ) : (
-        items.map((item) => {
-          const book = item.book || books.find((b) => b.id === item.id);
-          if (!book) return null;
+        readingList.map((item) => {
+          const book = item.book;
           const coverUrl = book.coverId
             ? `https://covers.openlibrary.org/b/id/${book.coverId}-S.jpg`
             : null;
@@ -32,13 +34,13 @@ function ReadingList({ items, books, onRemove, onStatusChange }) {
               </div>
               <select
                 value={item.status}
-                onChange={(e) => onStatusChange(item.id, e.target.value)}
+                onChange={(e) => updateStatus(item.id, e.target.value)}
               >
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
-              <button className="remove" onClick={() => onRemove(item.id)}>✕</button>
+              <button className="remove" onClick={() => removeFromReadingList(item.id)}>✕</button>
             </div>
           );
         })

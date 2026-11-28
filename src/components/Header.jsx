@@ -1,7 +1,10 @@
 import { NavLink } from "react-router-dom";
+import { useReadingList } from "../context/ReadingListContext";
 import "./Header.css";
 
-function Header({ readingListCount }) {
+function Header() {
+  const { count } = useReadingList();
+
   return (
     <header className="header">
       <NavLink className="header-title" to="/">
@@ -14,7 +17,7 @@ function Header({ readingListCount }) {
           }
           to="/reading-list"
         >
-          My reading list ({readingListCount})
+          My reading list ({count})
         </NavLink>
       </nav>
     </header>

@@ -1,44 +1,21 @@
-import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { fetchBookById } from "../api";
+import { getBookUrl, normalizeBookDetail } from "../api";
+import { useReadingList } from "../context/ReadingListContext";
+import useFetch from "../hooks/useFetch";
 
-function BookDetail({ isAdded, handleAdd, readingList }) {
+function BookDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [book, setBook] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadBook() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await fetchBookById(id);
-        if (!ignore) setBook(result);
-      } catch (err) {
-        if (!ignore) setError(err.message || "Unable to load book details.");
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
-
-    loadBook();
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
+  const { readingList, addToReadingList, isInList } = useReadingList();
+  const { data, loading, error } = useFetch(getBookUrl(id));
 
   if (loading) return <p className="status-message">Loading…</p>;
   if (error) return <p className="status-message error">Error: {error}</p>;
-  if (!book) return <p className="empty">Book not found</p>;
+  if (!data) return <p className="empty">Book not found</p>;
 
+  const book = normalizeBookDetail(data, id);
   const readingItem = readingList.find((item) => item.id === id);
-  const displayBook = readingItem?.book || book;
-  const author = displayBook.author || book.author;
+  const author = readingItem?.book.author || "Unknown author";
   const coverUrl = book.coverId
     ? `https://covers.openlibrary.org/b/id/${book.coverId}-L.jpg`
     : null;
@@ -68,10 +45,18 @@ function BookDetail({ isAdded, handleAdd, readingList }) {
           <button
             className="detail-add"
             type="button"
-            disabled={isAdded(id)}
-            onClick={() => handleAdd({ ...displayBook, id })}
+            disabled={isInList(id)}
+            onClick={() =>
+              addToReadingList({
+                id,
+                title: book.title,
+                author,
+                coverId: book.coverId,
+                genre: "Book detail",
+              })
+            }
           >
-            {isAdded(id) ? "✓ Added" : "+ Reading list"}
+            {isInList(id) ? "✓ Added" : "+ Reading list"}
           </button>
         </div>
       </div>

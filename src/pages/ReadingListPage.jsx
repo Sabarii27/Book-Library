@@ -1,14 +1,13 @@
 import ReadingList from "../components/ReadingList";
+import { useReadingList } from "../context/ReadingListContext";
 
-function ReadingListPage({ items, onRemove, onStatusChange }) {
+function ReadingListPage() {
+  const { count } = useReadingList();
+
   return (
     <div className="reading-list-page">
-      <ReadingList
-        items={items}
-        books={items.map((item) => item.book)}
-        onRemove={onRemove}
-        onStatusChange={onStatusChange}
-      />
+      <h2>My reading list ({count})</h2>
+      <ReadingList />
     </div>
   );
 }

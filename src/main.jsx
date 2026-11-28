@@ -1,12 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { ReadingListProvider } from "./context/ReadingListContext";
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ReadingListProvider>
+        <App />
+      </ReadingListProvider>
     </BrowserRouter>
   </StrictMode>
 );
