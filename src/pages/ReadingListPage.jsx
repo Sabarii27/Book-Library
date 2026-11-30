@@ -5,8 +5,8 @@ function ReadingListPage() {
   const { count } = useReadingList();
 
   return (
-    <div className="reading-list-page">
-      <h2>My reading list ({count})</h2>
+    <div className="mx-auto max-w-3xl">
+      <h2 className="mb-4 text-2xl font-bold text-slate-900">My reading list ({count})</h2>
       <ReadingList />
     </div>
   );

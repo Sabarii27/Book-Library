@@ -6,30 +6,34 @@ function BookCard({ book, added, onAdd }) {
     : null;
 
   return (
-    <div className="card">
-      <Link className="card-link" to={`/book/${encodeURIComponent(book.id)}`}>
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <Link className="block" to={`/book/${encodeURIComponent(book.id)}`}>
         {coverUrl ? (
           <img
-            className="book-cover-image"
+            className="block h-48 w-full bg-slate-200 object-cover"
             src={coverUrl}
             alt={`Cover of ${book.title}`}
           />
         ) : (
-          <div className="book-cover-placeholder">
+          <div className="grid h-48 place-items-center bg-indigo-700 text-xs font-semibold uppercase tracking-widest text-white">
             <span>No cover</span>
           </div>
         )}
       </Link>
-      <div className="card-body">
-        <div className="genre-label">{book.genre}</div>
-        <Link className="card-title" to={`/book/${encodeURIComponent(book.id)}`}>
-          <h4>{book.title}</h4>
+      <div className="p-4">
+        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-orange-700">{book.genre}</div>
+        <Link className="text-slate-800 hover:underline" to={`/book/${encodeURIComponent(book.id)}`}>
+          <h4 className="font-bold">{book.title}</h4>
         </Link>
-        <p className="meta">
+        <p className="mt-1 text-xs text-slate-500">
           {book.author}{book.year ? ` · ${book.year}` : ""}
         </p>
-        <div className="rating">
-          <button onClick={onAdd} disabled={added}>
+        <div className="mt-3 flex items-center justify-end">
+          <button
+            className="rounded-md bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={onAdd}
+            disabled={added}
+          >
             {added ? "✓ Added" : "+ Reading list"}
           </button>
         </div>
