@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getBooksUrl, normalizeBooks } from "../api";
+import { useDispatch, useSelector } from "react-redux";
 import BookCard from "../components/BookCard";
-import { useReadingList } from "../context/ReadingListContext";
-import useFetch from "../hooks/useFetch";
+import {
+  fetchBooksBySubject,
+  searchBooks,
+  selectBooks,
+  selectBooksError,
+  selectBooksStatus,
+} from "../features/books/booksSlice";
 
 function Home() {
   const [search, setSearch] = useState("");
@@ -11,10 +16,15 @@ function Home() {
   const [errors, setErrors] = useState({});
   const [genre, setGenre] = useState("Fiction");
   const navigate = useNavigate();
-  const { addToReadingList, isInList } = useReadingList();
-  const { data, loading, error } = useFetch(getBooksUrl(genre, submittedSearch || ""));
-  const books = data ? normalizeBooks(data, genre, Boolean(submittedSearch)) : [];
+  const dispatch = useDispatch();
+  const books = useSelector(selectBooks);
+  const status = useSelector(selectBooksStatus);
+  const error = useSelector(selectBooksError);
   const genres = ["Fiction", "Biography", "Science", "History", "Mystery"];
+
+  useEffect(() => {
+    dispatch(fetchBooksBySubject(genre));
+  }, [dispatch, genre]);
 
   function handleGenreChange(nextGenre) {
     setSearch("");
@@ -34,8 +44,11 @@ function Home() {
       setErrors({ search: message });
       return;
     }
+
+    const query = search.trim();
     setErrors({});
-    setSubmittedSearch(search.trim());
+    setSubmittedSearch(query);
+    dispatch(searchBooks(query));
     navigate("/");
   }
 
@@ -60,9 +73,18 @@ function Home() {
             aria-invalid={Boolean(errors.search)}
             aria-describedby={errors.search ? "search-error" : undefined}
           />
-          <button className="rounded-lg bg-amber-400 px-5 py-3 font-bold text-slate-900 hover:bg-amber-300" type="submit">Search</button>
+          <button
+            className="rounded-lg bg-amber-400 px-5 py-3 font-bold text-slate-900 hover:bg-amber-300"
+            type="submit"
+          >
+            Search
+          </button>
         </div>
-        {errors.search && <p id="search-error" className="mt-1 text-sm text-red-600">{errors.search}</p>}
+        {errors.search && (
+          <p id="search-error" className="mt-1 text-sm text-red-600">
+            {errors.search}
+          </p>
+        )}
       </form>
 
       <div className="mb-5 flex flex-wrap gap-2">
@@ -83,21 +105,20 @@ function Home() {
       </div>
 
       <section className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {loading ? (
-          <p className="col-span-full rounded-lg border border-slate-200 bg-white p-5 text-slate-600">Loading…</p>
+        {status === "loading" || status === "idle" ? (
+          <p className="col-span-full rounded-lg border border-slate-200 bg-white p-5 text-slate-600">
+            Loading…
+          </p>
         ) : error ? (
-          <p className="col-span-full rounded-lg border border-red-200 bg-white p-5 text-red-700">Error: {error}</p>
+          <p className="col-span-full rounded-lg border border-red-200 bg-white p-5 text-red-700">
+            Error: {error}
+          </p>
         ) : books.length === 0 ? (
-          <p className="col-span-full rounded-lg bg-white p-5 text-slate-500">No books found</p>
+          <p className="col-span-full rounded-lg bg-white p-5 text-slate-500">
+            No books found
+          </p>
         ) : (
-          books.map((book) => (
-            <BookCard
-              key={book.id}
-              book={book}
-              added={isInList(book.id)}
-              onAdd={() => addToReadingList(book)}
-            />
-          ))
+          books.map((book) => <BookCard key={book.id} book={book} />)
         )}
       </section>
     </>

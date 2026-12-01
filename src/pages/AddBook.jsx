@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { STATUSES } from "../data";
-import { useReadingList } from "../context/ReadingListContext";
+import { addCustomBook } from "../features/readingList/readingListSlice";
 
 const initialForm = {
   title: "",
@@ -50,7 +51,7 @@ function AddBook() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
-  const { addToReadingList } = useReadingList();
+  const dispatch = useDispatch();
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -72,17 +73,19 @@ function AddBook() {
     setSaving(true);
     try {
       const id = `custom-${globalThis.crypto?.randomUUID?.() || Date.now()}`;
-      addToReadingList({
-        id,
-        title: form.title.trim(),
-        author: form.author.trim(),
-        year: Number(form.year),
-        totalPages: Number(form.totalPages),
-        pagesRead: Number(form.pagesRead),
-        genre: "My book",
-        coverId: null,
-        isCustom: true,
-      }, form.status);
+      dispatch(addCustomBook({
+        book: {
+          id,
+          title: form.title.trim(),
+          author: form.author.trim(),
+          year: Number(form.year),
+          totalPages: Number(form.totalPages),
+          pagesRead: Number(form.pagesRead),
+          genre: "My book",
+          coverId: null,
+        },
+        status: form.status,
+      }));
       setErrors({});
       navigate("/reading-list");
     } finally {

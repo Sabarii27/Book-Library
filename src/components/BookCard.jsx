@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addToReadingList,
+  selectIsInList,
+} from "../features/readingList/readingListSlice";
 
-function BookCard({ book, added, onAdd }) {
+function BookCard({ book }) {
+  const dispatch = useDispatch();
+  const added = useSelector(selectIsInList(book.id));
   const coverUrl = book.coverId
     ? `https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`
     : null;
@@ -21,8 +28,13 @@ function BookCard({ book, added, onAdd }) {
         )}
       </Link>
       <div className="p-4">
-        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-orange-700">{book.genre}</div>
-        <Link className="text-slate-800 hover:underline" to={`/book/${encodeURIComponent(book.id)}`}>
+        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-orange-700">
+          {book.genre}
+        </div>
+        <Link
+          className="text-slate-800 hover:underline"
+          to={`/book/${encodeURIComponent(book.id)}`}
+        >
           <h4 className="font-bold">{book.title}</h4>
         </Link>
         <p className="mt-1 text-xs text-slate-500">
@@ -31,7 +43,7 @@ function BookCard({ book, added, onAdd }) {
         <div className="mt-3 flex items-center justify-end">
           <button
             className="rounded-md bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
-            onClick={onAdd}
+            onClick={() => dispatch(addToReadingList({ book }))}
             disabled={added}
           >
             {added ? "✓ Added" : "+ Reading list"}
