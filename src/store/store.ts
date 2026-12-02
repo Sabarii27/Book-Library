@@ -10,10 +10,10 @@ const store = configureStore({
   },
 });
 
-let previousReadingList = store.getState().readingList;
+let previousReadingList = store.getState().readingList.items;
 
 store.subscribe(() => {
-  const readingList = store.getState().readingList;
+  const readingList = store.getState().readingList.items;
   if (readingList === previousReadingList) return;
   previousReadingList = readingList;
 
@@ -28,3 +28,6 @@ store.subscribe(() => {
 });
 
 export default store;
+
+export type AppDispatch = typeof store.dispatch;
+export type RootState = ReturnType<typeof store.getState>;

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import type { BookDetail } from "../types";
 import {
   clearBookDetail,
   fetchBookById,
@@ -15,16 +16,16 @@ import {
 } from "../features/readingList/readingListSlice";
 
 function BookDetail() {
-  const { id } = useParams();
+  const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const readingList = useSelector(selectReadingList);
-  const detail = useSelector(selectBookDetail);
-  const status = useSelector(selectBookDetailStatus);
-  const error = useSelector(selectBookDetailError);
-  const isInList = useSelector(selectIsInList(id));
+  const dispatch = useAppDispatch();
+  const readingList = useAppSelector(selectReadingList);
+  const detail = useAppSelector(selectBookDetail);
+  const status = useAppSelector(selectBookDetailStatus);
+  const error = useAppSelector(selectBookDetailError);
+  const isInList = useAppSelector(selectIsInList(id));
   const readingItem = readingList.find((item) => item.id === id);
-  const isCustomBook = Boolean(readingItem?.book.isCustom);
+  const isCustomBook = Boolean(readingItem?.isCustom);
 
   useEffect(() => {
     if (isCustomBook) {
@@ -53,14 +54,23 @@ function BookDetail() {
     return <p className="rounded-lg bg-white p-5 text-slate-500">Book not found</p>;
   }
 
-  const book = isCustomBook
-    ? {
-        ...readingItem.book,
-        description: `${readingItem.book.totalPages} pages`,
-        subjects: [],
-      }
-    : detail;
-  const author = readingItem?.book.author || "Unknown author";
+  let book: BookDetail;
+  if (isCustomBook) {
+    if (!readingItem) {
+      return <p className="rounded-lg bg-white p-5 text-slate-500">Book not found</p>;
+    }
+    book = {
+      ...readingItem,
+      description: `${readingItem.totalPages} pages`,
+      subjects: [],
+    };
+  } else {
+    if (!detail) {
+      return <p className="rounded-lg bg-white p-5 text-slate-500">Book not found</p>;
+    }
+    book = detail;
+  }
+  const author = readingItem?.author || book.author || "Unknown author";
   const coverUrl = book.coverId
     ? `https://covers.openlibrary.org/b/id/${book.coverId}-L.jpg`
     : null;

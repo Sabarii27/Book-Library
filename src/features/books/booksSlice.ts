@@ -3,42 +3,68 @@ import {
   getBookUrl,
   getBooksUrl,
   normalizeBookDetail,
-  normalizeBooks,
+  normalizeSearchResponse,
+  normalizeSubjectResponse,
 } from "../../api";
+import type {
+  ApiBookDetailResponse,
+  ApiSearchResponse,
+  ApiSubjectResponse,
+  Book,
+  BookDetail,
+} from "../../types";
+import type { RootState } from "../../store/store";
 
-async function fetchJson(url) {
-  const response = await fetch(url);
+async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`);
   }
-  return response.json();
+  return response.json() as Promise<T>;
 }
 
-export const fetchBooksBySubject = createAsyncThunk(
+export const fetchBooksBySubject = createAsyncThunk<Book[], string>(
   "books/fetchBySubject",
-  async (subject) => {
-    const data = await fetchJson(getBooksUrl(subject, ""));
-    return normalizeBooks(data, subject, false);
+  async (subject, { signal }) => {
+    const data = await fetchJson<ApiSubjectResponse>(
+      getBooksUrl(subject, ""),
+      signal
+    );
+    return normalizeSubjectResponse(data, subject);
   }
 );
 
-export const searchBooks = createAsyncThunk(
+export const searchBooks = createAsyncThunk<Book[], string>(
   "books/search",
-  async (query) => {
-    const data = await fetchJson(getBooksUrl("", query.trim()));
-    return normalizeBooks(data, "", true);
+  async (query, { signal }) => {
+    const data = await fetchJson<ApiSearchResponse>(
+      getBooksUrl("", query.trim()),
+      signal
+    );
+    return normalizeSearchResponse(data);
   }
 );
 
-export const fetchBookById = createAsyncThunk(
+export const fetchBookById = createAsyncThunk<BookDetail, string>(
   "books/fetchById",
-  async (id) => {
-    const data = await fetchJson(getBookUrl(id));
+  async (id, { signal }) => {
+    const data = await fetchJson<ApiBookDetailResponse>(getBookUrl(id), signal);
     return normalizeBookDetail(data, id);
   }
 );
 
-const initialState = {
+interface BooksState {
+  items: Book[];
+  status: "idle" | "loading" | "succeeded" | "failed";
+  error: string | null;
+  activeBooksRequestId: string | null;
+  detail: BookDetail | null;
+  detailStatus: "idle" | "loading" | "succeeded" | "failed";
+  detailError: string | null;
+  activeDetailRequestId: string | null;
+}
+
+const initialState: BooksState = {
   items: [],
   status: "idle",
   error: null,
@@ -110,18 +136,21 @@ const booksSlice = createSlice({
       .addCase(fetchBookById.rejected, (state, action) => {
         if (state.activeDetailRequestId !== action.meta.requestId) return;
         state.detailStatus = "failed";
-        state.detailError = action.error.message || "Unable to load book details.";
+        state.detailError =
+          action.error.message || "Unable to load book details.";
         state.activeDetailRequestId = null;
       });
   },
 });
 
 export const { clearBookDetail } = booksSlice.actions;
-export const selectBooks = (state) => state.books.items;
-export const selectBooksStatus = (state) => state.books.status;
-export const selectBooksError = (state) => state.books.error;
-export const selectBookDetail = (state) => state.books.detail;
-export const selectBookDetailStatus = (state) => state.books.detailStatus;
-export const selectBookDetailError = (state) => state.books.detailError;
+export const selectBooks = (state: RootState) => state.books.items;
+export const selectBooksStatus = (state: RootState) => state.books.status;
+export const selectBooksError = (state: RootState) => state.books.error;
+export const selectBookDetail = (state: RootState) => state.books.detail;
+export const selectBookDetailStatus = (state: RootState) =>
+  state.books.detailStatus;
+export const selectBookDetailError = (state: RootState) =>
+  state.books.detailError;
 
 export default booksSlice.reducer;

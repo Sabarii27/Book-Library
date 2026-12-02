@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import type { ChangeEvent, FormEvent } from "react";
+import { useAppDispatch } from "../store/hooks";
 import { STATUSES } from "../data";
 import { addCustomBook } from "../features/readingList/readingListSlice";
+import type { AddBookErrors, AddBookForm } from "../types";
 
-const initialForm = {
+const initialForm: AddBookForm = {
   title: "",
   author: "",
   year: "",
@@ -13,8 +15,8 @@ const initialForm = {
   status: "",
 };
 
-function validate(form) {
-  const errors = {};
+function validate(form: AddBookForm): AddBookErrors {
+  const errors: AddBookErrors = {};
   const title = form.title.trim();
   const author = form.author.trim();
   const year = Number(form.year);
@@ -48,27 +50,37 @@ function validate(form) {
 
 function AddBook() {
   const [form, setForm] = useState(initialForm);
-  const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<AddBookErrors>({});
+  const [saving, setSaving] = useState<boolean>(false);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  function updateField(event) {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
-    setErrors((current) => ({ ...current, [name]: "" }));
+  function updateTextField(
+    field: Exclude<keyof AddBookForm, "status">,
+    event: ChangeEvent<HTMLInputElement>
+  ): void {
+    const { value } = event.currentTarget;
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  function validateField(name) {
+  function updateStatus(event: ChangeEvent<HTMLSelectElement>): void {
+    const status =
+      STATUSES.find((entry) => entry === event.currentTarget.value) || "";
+    setForm((current) => ({ ...current, status }));
+    setErrors((current) => ({ ...current, status: undefined }));
+  }
+
+  function validateField(name: keyof AddBookForm): void {
     const fieldErrors = validate(form);
     setErrors((current) => ({ ...current, [name]: fieldErrors[name] || "" }));
   }
 
-  function handleSubmit(event) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const formErrors = validate(form);
     setErrors(formErrors);
-    if (Object.keys(formErrors).length > 0) return;
+    if (Object.keys(formErrors).length > 0 || !form.status) return;
 
     setSaving(true);
     try {
@@ -82,7 +94,6 @@ function AddBook() {
           totalPages: Number(form.totalPages),
           pagesRead: Number(form.pagesRead),
           genre: "My book",
-          coverId: null,
         },
         status: form.status,
       }));
@@ -93,7 +104,7 @@ function AddBook() {
     }
   }
 
-  const inputClass = (name) =>
+  const inputClass = (name: keyof AddBookForm): string =>
     `mt-1 w-full rounded-lg border bg-white px-3 py-2 text-slate-900 outline-none focus:ring-2 ${
       errors[name]
         ? "border-red-500 focus:ring-red-200"
@@ -108,33 +119,33 @@ function AddBook() {
       <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
         <div>
           <label className="text-sm font-semibold text-slate-700" htmlFor="title">Title</label>
-          <input className={inputClass("title")} id="title" name="title" value={form.title} onChange={updateField} onBlur={() => validateField("title")} aria-invalid={Boolean(errors.title)} />
+          <input className={inputClass("title")} id="title" name="title" value={form.title} onChange={(event) => updateTextField("title", event)} onBlur={() => validateField("title")} aria-invalid={Boolean(errors.title)} />
           {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
         </div>
 
         <div>
           <label className="text-sm font-semibold text-slate-700" htmlFor="author">Author</label>
-          <input className={inputClass("author")} id="author" name="author" value={form.author} onChange={updateField} onBlur={() => validateField("author")} aria-invalid={Boolean(errors.author)} />
+          <input className={inputClass("author")} id="author" name="author" value={form.author} onChange={(event) => updateTextField("author", event)} onBlur={() => validateField("author")} aria-invalid={Boolean(errors.author)} />
           {errors.author && <p className="mt-1 text-sm text-red-600">{errors.author}</p>}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="text-sm font-semibold text-slate-700" htmlFor="year">Year</label>
-            <input className={inputClass("year")} id="year" name="year" type="number" value={form.year} onChange={updateField} onBlur={() => validateField("year")} aria-invalid={Boolean(errors.year)} />
+            <input className={inputClass("year")} id="year" name="year" type="number" value={form.year} onChange={(event) => updateTextField("year", event)} onBlur={() => validateField("year")} aria-invalid={Boolean(errors.year)} />
             {errors.year && <p className="mt-1 text-sm text-red-600">{errors.year}</p>}
           </div>
 
           <div>
             <label className="text-sm font-semibold text-slate-700" htmlFor="totalPages">Total pages</label>
-            <input className={inputClass("totalPages")} id="totalPages" name="totalPages" type="number" min="1" max="5000" value={form.totalPages} onChange={updateField} onBlur={() => validateField("totalPages")} aria-invalid={Boolean(errors.totalPages)} />
+            <input className={inputClass("totalPages")} id="totalPages" name="totalPages" type="number" min="1" max="5000" value={form.totalPages} onChange={(event) => updateTextField("totalPages", event)} onBlur={() => validateField("totalPages")} aria-invalid={Boolean(errors.totalPages)} />
             {errors.totalPages && <p className="mt-1 text-sm text-red-600">{errors.totalPages}</p>}
           </div>
         </div>
 
         <div>
           <label className="text-sm font-semibold text-slate-700" htmlFor="pagesRead">Pages read</label>
-          <input className={inputClass("pagesRead")} id="pagesRead" name="pagesRead" type="number" min="0" max={form.totalPages || undefined} value={form.pagesRead} onChange={updateField} onBlur={() => validateField("pagesRead")} aria-invalid={Boolean(errors.pagesRead)} />
+          <input className={inputClass("pagesRead")} id="pagesRead" name="pagesRead" type="number" min="0" max={form.totalPages || undefined} value={form.pagesRead} onChange={(event) => updateTextField("pagesRead", event)} onBlur={() => validateField("pagesRead")} aria-invalid={Boolean(errors.pagesRead)} />
           {errors.pagesRead && <p className="mt-1 text-sm text-red-600">{errors.pagesRead}</p>}
           {Number(form.totalPages) > 0 && (
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" aria-label="Reading progress">
@@ -145,7 +156,7 @@ function AddBook() {
 
         <div>
           <label className="text-sm font-semibold text-slate-700" htmlFor="status">Status</label>
-          <select className={inputClass("status")} id="status" name="status" value={form.status} onChange={updateField} onBlur={() => validateField("status")} aria-invalid={Boolean(errors.status)}>
+          <select className={inputClass("status")} id="status" name="status" value={form.status} onChange={updateStatus} onBlur={() => validateField("status")} aria-invalid={Boolean(errors.status)}>
             <option value="">Select a status</option>
             {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
           </select>

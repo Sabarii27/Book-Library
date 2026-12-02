@@ -1,13 +1,18 @@
 import { Link } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   addToReadingList,
   selectIsInList,
 } from "../features/readingList/readingListSlice";
+import type { Book } from "../types";
 
-function BookCard({ book }) {
-  const dispatch = useDispatch();
-  const added = useSelector(selectIsInList(book.id));
+interface BookCardProps {
+  book: Book;
+}
+
+function BookCard({ book }: BookCardProps) {
+  const dispatch = useAppDispatch();
+  const added = useAppSelector(selectIsInList(book.id));
   const coverUrl = book.coverId
     ? `https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`
     : null;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import type { ChangeEvent, FormEvent } from "react";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 import BookCard from "../components/BookCard";
 import {
   fetchBooksBySubject,
@@ -11,33 +12,33 @@ import {
 } from "../features/books/booksSlice";
 
 function Home() {
-  const [search, setSearch] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
-  const [errors, setErrors] = useState({});
-  const [genre, setGenre] = useState("Fiction");
+  const [search, setSearch] = useState<string>("");
+  const [submittedSearch, setSubmittedSearch] = useState<string>("");
+  const [errors, setErrors] = useState<{ search?: string }>({});
+  const [genre, setGenre] = useState<string>("Fiction");
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const books = useSelector(selectBooks);
-  const status = useSelector(selectBooksStatus);
-  const error = useSelector(selectBooksError);
-  const genres = ["Fiction", "Biography", "Science", "History", "Mystery"];
+  const dispatch = useAppDispatch();
+  const books = useAppSelector(selectBooks);
+  const status = useAppSelector(selectBooksStatus);
+  const error = useAppSelector(selectBooksError);
+  const genres: string[] = ["Fiction", "Biography", "Science", "History", "Mystery"];
 
   useEffect(() => {
     dispatch(fetchBooksBySubject(genre));
   }, [dispatch, genre]);
 
-  function handleGenreChange(nextGenre) {
+  function handleGenreChange(nextGenre: string): void {
     setSearch("");
     setSubmittedSearch("");
     setErrors({});
     setGenre(nextGenre);
   }
 
-  function validateSearch(value) {
+  function validateSearch(value: string): string {
     return value.trim().length >= 2 ? "" : "Type at least 2 letters";
   }
 
-  function handleSearchSubmit(event) {
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const message = validateSearch(search);
     if (message) {
@@ -63,7 +64,9 @@ function Home() {
             type="text"
             placeholder="Search by title or author..."
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setSearch(event.target.value)
+            }
             onBlur={() =>
               setErrors((current) => ({
                 ...current,

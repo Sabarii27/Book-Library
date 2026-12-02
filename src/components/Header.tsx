@@ -1,9 +1,9 @@
 import { NavLink } from "react-router-dom";
-import { useSelector } from "react-redux";
 import { selectReadingListCount } from "../features/readingList/readingListSlice";
+import { useAppSelector } from "../store/hooks";
 
 function Header() {
-  const count = useSelector(selectReadingListCount);
+  const count = useAppSelector(selectReadingListCount);
 
   return (
     <header className="mb-6 -mx-4 flex flex-wrap items-center justify-between gap-4 bg-slate-800 px-4 py-4 text-white sm:-mx-6 sm:px-6">

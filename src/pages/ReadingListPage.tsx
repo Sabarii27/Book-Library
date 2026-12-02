@@ -1,9 +1,9 @@
-import { useSelector } from "react-redux";
 import ReadingList from "../components/ReadingList";
 import { selectReadingListCount } from "../features/readingList/readingListSlice";
+import { useAppSelector } from "../store/hooks";
 
 function ReadingListPage() {
-  const count = useSelector(selectReadingListCount);
+  const count = useAppSelector(selectReadingListCount);
 
   return (
     <div className="mx-auto max-w-3xl">
